@@ -16,12 +16,7 @@ import {
   useRef,
   useState
 } from 'react'
-import {
-  type Animation,
-  type GetTargetScrollTop,
-  type ScrollToBottom,
-  useStickToBottom
-} from 'use-stick-to-bottom'
+import { type Animation, type GetTargetScrollTop, type ScrollToBottom, useStickToBottom } from 'use-stick-to-bottom'
 
 import { useComposerSurfaceId } from '@/app/chat/composer/scope'
 import { usePaneLifecycle, usePaneVisible } from '@/components/pane-shell/pane-visibility'
@@ -749,10 +744,7 @@ function useThreadBottomFollow({
   // Floating jump button (outside this subtree) → return to the bottom. Both
   // the armed-restore path and the plain path use the same spring; reduced
   // motion still jumps instantly.
-  useEffect(
-    () => onScrollToBottomRequest(requestToLatest, scrollSessionId),
-    [requestToLatest, scrollSessionId]
-  )
+  useEffect(() => onScrollToBottomRequest(requestToLatest, scrollSessionId), [requestToLatest, scrollSessionId])
 
   // Waking from display: hidden (HUD mode hides the main window; OS hide does
   // the same to any window): rAF and ResizeObserver may have been frozen, so
