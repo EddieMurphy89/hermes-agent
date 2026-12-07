@@ -11,7 +11,14 @@ import { formatMessageTimestamp } from '@/components/assistant-ui/thread/timesta
 import { queryVisible } from '@/components/pane-shell/pane-visibility'
 import { Button } from '@/components/ui/button'
 import { RowButton } from '@/components/ui/row-button'
-import { OverflowTip, Tip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import {
+  isKeyboardFocusVisible,
+  OverflowTip,
+  Tip,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
 import type { SessionInfo } from '@/hermes'
 import { type Translations, useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
@@ -378,6 +385,7 @@ function SessionRow({ row, selected, surface, now, sortable, onMove, ...props }:
   const stateLabel =
     rowRunningStatusText(dotState, activeSubagents, mode, t.sidebar.row) ?? sessionDotLabel(dotState, t.sidebar.row)
   const branchTag = props.branchTags?.get(row.id)
+  const [branchTipOpen, setBranchTipOpen] = useState(false)
   const rowAccessibleName = [title, branchTag ? t.sidebar.row.branchTag(branchTag.branchLabel) : null, stateLabel]
     .filter(Boolean)
     .join(', ')
@@ -536,11 +544,19 @@ function SessionRow({ row, selected, surface, now, sortable, onMove, ...props }:
         aria-label={rowAccessibleName}
         className="portal-session-open"
         onBlur={() => {
+          setBranchTipOpen(false)
+
           if (popoverOpenHere) {
             scheduleSubagentPopoverHide()
           }
         }}
-        onFocus={() => {
+        onFocus={event => {
+          // The branch pill is a visual duplicate of the row's accessible name, so it is not its
+          // own tab stop. Keyboard focus on the row reveals its worktree tip instead.
+          if (branchTag && isKeyboardFocusVisible(event.currentTarget)) {
+            setBranchTipOpen(true)
+          }
+
           if (popoverEligible && rowRef.current) {
             scheduleSubagentPopoverOpen({ anchorEl: rowRef.current, popoverId, sessionId: row.id }, true)
           }
@@ -549,8 +565,14 @@ function SessionRow({ row, selected, surface, now, sortable, onMove, ...props }:
         {popoverEligible ? titleSpan : <OverflowTip label={title}>{titleSpan}</OverflowTip>}
       </RowButton>
       {branchTag && (
-        <Tip label={displayPath(branchTag.worktreePath)} placement="row">
-          <span className="portal-session-branch" data-slot="session-branch-tag" tabIndex={0}>
+        <Tip
+          hoverable
+          label={displayPath(branchTag.worktreePath)}
+          onOpenChange={setBranchTipOpen}
+          open={branchTipOpen}
+          placement="row"
+        >
+          <span aria-hidden="true" className="portal-session-branch" data-slot="session-branch-tag">
             {branchTag.branchLabel}
           </span>
         </Tip>

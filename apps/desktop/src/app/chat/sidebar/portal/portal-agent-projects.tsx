@@ -33,6 +33,7 @@ import {
   reorderProjectList,
   sortPortalProjects
 } from '@/store/portal-agent-order'
+import { $portalProjectTrees } from '@/store/portal-project-trees'
 import {
   $pendingPortalProjectForNewChat,
   $portalAgentProjects,
@@ -61,7 +62,6 @@ import {
 } from '@/store/portal-projects-sync'
 import {
   $activeProjectId,
-  $projectTree,
   copyPath,
   pickProjectFolder,
   requestStartWorkSession,
@@ -721,7 +721,10 @@ export function PortalAgentProjects({
   const importDismissed = useStore($portalProjectImportDismissed)
   const importing = useStore($portalProjectImporting)
   const showsAdvancedChrome = useStore($showsAdvancedChrome)
-  const projectTree = useStore($projectTree)
+  const projectTreeSnapshots = useStore($portalProjectTrees)
+  const ownerProjectTree = Object.values(projectTreeSnapshots[agentSidebarKey(owner)] ?? {}).map(
+    snapshot => snapshot.node
+  )
   const copy = usePortalProjectsCopy()
   const [dragProject, setDragProject] = useState<null | string>(null)
   const [dropTarget, setDropTarget] = useState<null | string>(null)
@@ -741,7 +744,7 @@ export function PortalAgentProjects({
       advanced: showsAdvancedChrome,
       project,
       sessions: sessionsByProject.get(project.id) ?? [],
-      tree: projectTree
+      tree: ownerProjectTree
     })
 
     if (tags.size > 0) {

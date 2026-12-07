@@ -21,6 +21,7 @@ import {
 } from '@/store/gateway'
 import { notifyError } from '@/store/notifications'
 import { scopedPinnedIdsForConnection } from '@/store/pinned-session-hints'
+import { setPortalProjectTrees } from '@/store/portal-project-trees'
 import {
   $portalAgentProjects,
   $portalProjectExpanded,
@@ -750,6 +751,11 @@ export function fetchPortalProjectSessions(
     }
 
     const node = payload?.project ?? null
+
+    if (node) {
+      setPortalProjectTrees(owner, [node], true)
+    }
+
     const rows = dropTombstonedPortalRows(node ? flattenProjectTreeSessions(node, owner) : [], removalSnapshot)
     const shelfRows = dropTombstonedPortalRows(
       (node?.shelfSessions ?? []).map(row => tagPortalProjectSession(row, owner)),
@@ -935,6 +941,7 @@ export function syncPortalAgentProjects(owner: AgentSidebarOwner): Promise<void>
       const previewRows = allNodes.flatMap(node => [...(node.previewSessions ?? []), ...(node.shelfSessions ?? [])])
       observePortalBackendSessionsSupport(owner, previewRows)
       const explicit = allNodes.filter(node => !node.isAuto && !node.isNoProject)
+      setPortalProjectTrees(owner, explicit)
       const nonExplicitShelf = dropTombstonedPortalRows(
         allNodes.filter(node => node.isAuto || node.isNoProject).flatMap(node => node.shelfSessions ?? []),
         removalSnapshot
